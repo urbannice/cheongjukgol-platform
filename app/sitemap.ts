@@ -5,8 +5,8 @@ import { resolveSiteBaseUrl } from "@/lib/siteUrl";
 
 // 네이버·구글 같은 검색엔진에 사이트의 페이지 목록을 알려주는 사이트맵(/sitemap.xml)입니다.
 // 공개된 마을학교와 활동이 자동으로 목록에 들어가므로, 새로 올려도 코드를 고칠 필요가 없습니다.
-// 1시간마다 새로 만듭니다.
-export const revalidate = 3600;
+// 다른 공개 페이지와 똑같이 60초마다 새로 만듭니다.
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [settings, schools, activities] = await Promise.all([

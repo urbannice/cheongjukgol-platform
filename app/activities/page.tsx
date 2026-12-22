@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPublishedActivities, getVisibleSchools } from "@/lib/publicData";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { ActivityBrowser, ActivityBrowserFromUrl, type ActivityBrowserItem } from "@/components/ActivityBrowser";
 
@@ -8,11 +8,12 @@ import { ActivityBrowser, ActivityBrowserFromUrl, type ActivityBrowserItem } fro
 // 그래서 필터를 바꿔도 서버를 다시 거치지 않아 빠르게 바뀝니다.
 export const revalidate = 60;
 
-// 검색 결과와 브라우저 탭에 보이는 제목·설명입니다. (제목 뒤에 연합회 이름이 자동으로 붙습니다)
-export const metadata: Metadata = {
+// 검색 결과와 공유 미리보기에 보이는 제목·설명입니다. (제목 뒤에 공식명칭이 자동으로 붙습니다)
+export const metadata = pageMetadata({
   title: "전체활동",
-  description: "담양 마을학교들의 활동과 연합활동 기록을 한곳에서 모아 봅니다.",
-};
+  description: "담양 마을학교들의 체험·교육 활동과 연합활동 기록을 한곳에서 모아 봅니다.",
+  path: "/activities",
+});
 
 export default async function ActivitiesPage() {
   const [activities, schools, settings] = await Promise.all([

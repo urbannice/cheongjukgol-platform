@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getActivityById } from "@/lib/publicData";
+import { OFFICIAL_NAME, pageMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { ACTIVITY_CATEGORY_LABEL, MEDIA_CATEGORY_LABEL } from "@/lib/types";
 import GalleryLightbox from "@/components/GalleryLightbox";
@@ -22,17 +23,18 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const [result, settings] = await Promise.all([getActivityById(id), getSiteSettings()]);
-  if (!result) return {};
+  const result = await getActivityById(id);
+  // 없는 활동이거나 공개 전 활동이면 검색에 나오지 않게 합니다.
+  if (!result) return { robots: { index: false, follow: false } };
   const { activity } = result;
-  const who = activity.schools?.name ?? settings.association_name;
+  const who = activity.schools?.name ?? OFFICIAL_NAME;
   const summary = activity.description?.replace(/\s+/g, " ").trim().slice(0, 100);
-  const description = summary || [who, activity.activity_date].filter(Boolean).join(" · ");
-  return {
+  return pageMetadata({
     title: activity.title,
-    description,
-    openGraph: { title: `${activity.title} | ${settings.association_name}`, description },
-  };
+    description: summary || [who, activity.activity_date].filter(Boolean).join(" · "),
+    path: `/activities/${activity.id}`,
+    hasOwnImage: true,
+  });
 }
 
 export default async function ActivityDetailPage({

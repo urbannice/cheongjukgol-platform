@@ -73,7 +73,7 @@ export async function createSchoolAction(formData: FormData) {
   revalidatePath("/schools/[slug]", "page");
   revalidatePath("/contact");
   revalidatePath("/");
-  redirect(`/admin/schools/${data.id}`);
+  redirect(`/admin/schools/${data.id}?saved=1`);
 }
 
 export async function updateSchoolAction(schoolId: string, formData: FormData) {

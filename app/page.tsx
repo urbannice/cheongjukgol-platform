@@ -5,6 +5,8 @@ import {
   getPublishedActivities,
 } from "@/lib/publicData";
 import { getSiteSettings } from "@/lib/siteSettings";
+import { OFFICIAL_NAME, SITE_DESCRIPTION, SUB_NAME, pageMetadata } from "@/lib/seo";
+import { resolveSiteBaseUrl } from "@/lib/siteUrl";
 import { ACTIVITY_CATEGORY_LABEL, type ActivityCategory } from "@/lib/types";
 import SectionHeading from "@/components/SectionHeading";
 import ActivityCarousel from "@/components/ActivityCarousel";
@@ -12,6 +14,8 @@ import ActivityCarousel from "@/components/ActivityCarousel";
 // 홈페이지는 60초 동안 미리 만들어둔 화면을 보여주고, 관리자가 내용을 저장하면
 // 그 즉시 새로 만들어서 보여줍니다 (관리자 저장 시 revalidatePath로 즉시 갱신).
 export const revalidate = 60;
+
+export const metadata = pageMetadata({ path: "/", hasOwnImage: true });
 
 export default async function HomePage() {
   const [schoolCount, schools, recentSchoolActivities, recentCommunityActivities, settings] =
@@ -23,8 +27,22 @@ export default async function HomePage() {
       getSiteSettings(),
     ]);
 
+  // 검색엔진에 "이 사이트를 운영하는 곳"을 알려주는 기관 정보(JSON-LD)입니다. 화면에는 보이지 않습니다.
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: OFFICIAL_NAME,
+    alternateName: SUB_NAME,
+    url: `${resolveSiteBaseUrl(settings.site_base_url)}/`,
+    description: SITE_DESCRIPTION,
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
+      />
       {/* 01 Hero */}
       <section className="relative">
         <div

@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { showToast } from "@/lib/toast";
 
 export default function DeleteActivityButton({
   activityId,
@@ -21,6 +22,7 @@ export default function DeleteActivityButton({
         if (confirm("이 활동을 휴지통으로 이동할까요? 언제든 복구할 수 있습니다.")) {
           startTransition(async () => {
             await action(activityId);
+            showToast("삭제되었습니다.");
             router.push("/admin/activities");
           });
         }

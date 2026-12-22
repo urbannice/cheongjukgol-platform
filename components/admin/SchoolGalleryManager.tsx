@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { uploadFileDirect } from "@/lib/uploadClient";
+import { showToast } from "@/lib/toast";
 import { addMediaAssetAction, softDeleteMediaAction, reorderMediaAssetsAction } from "@/app/admin/media/actions";
 import { MAX_GALLERY_UPLOAD_BATCH, FILE_SIZE_LIMITS } from "@/lib/types";
 import type { MediaAsset } from "@/lib/types";
@@ -76,6 +77,7 @@ export default function SchoolGalleryManager({
       });
       // 미리보기는 처음 선택했을 때 만든 로컬 이미지 링크(item.url)를 그대로 사용합니다.
       setItems((prev) => prev.map((i) => (i.key === item.key ? { ...i, id: created.id, status: "done" } : i)));
+      showToast();
     } catch (e: any) {
       setItems((prev) =>
         prev.map((i) =>
@@ -99,6 +101,7 @@ export default function SchoolGalleryManager({
     if (!confirm("이 사진을 삭제할까요?")) return;
     await softDeleteMediaAction(item.id);
     setItems((prev) => prev.filter((i) => i.key !== item.key));
+    showToast("삭제되었습니다.");
   }
 
   async function move(index: number, direction: -1 | 1) {
@@ -109,6 +112,7 @@ export default function SchoolGalleryManager({
     setItems(next);
     const orderedIds = next.map((i) => i.id).filter((id): id is string => !!id);
     await reorderMediaAssetsAction(orderedIds);
+    showToast();
   }
 
   return (

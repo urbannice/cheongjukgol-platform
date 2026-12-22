@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { uploadFileDirect } from "@/lib/uploadClient";
+import { showToast } from "@/lib/toast";
 import {
   addMediaAssetAction,
   softDeleteMediaAction,
@@ -33,6 +34,7 @@ export default function MediaManager({
 
   function onCreated(item: MediaItem) {
     setMedia((prev) => [...prev, item]);
+    showToast();
     // 대표 사진을 아직 따로 지정한 적이 없다면, 맨 처음 올린 사진을 자동으로 대표 사진으로 지정합니다.
     // (관리자가 사진을 한 장만 올리는 경우가 많아, 매번 따로 "대표 사진으로 지정"을 누르지 않아도 됩니다.
     // 다른 사진을 대표로 쓰고 싶으면 목록에서 언제든 다시 지정할 수 있습니다.)
@@ -43,13 +45,16 @@ export default function MediaManager({
   }
   function onDeleted(id: string) {
     setMedia((prev) => prev.filter((m) => m.id !== id));
+    showToast("삭제되었습니다.");
   }
   function onVisibilityChanged(id: string, visibility: "public" | "admin_only") {
     setMedia((prev) => prev.map((m) => (m.id === id ? { ...m, visibility } : m)));
+    showToast();
   }
   async function onSetCover(path: string) {
     setCoverPath(path);
     await setActivityCoverAction(activityId, path);
+    showToast();
   }
 
   return (

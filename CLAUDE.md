@@ -35,6 +35,7 @@
 - 데이터 읽기: 공개 화면 `lib/publicData.ts`(publishable key, RLS 적용), 관리자 `lib/adminData.ts`(secret key, 서버 전용)
 - 관리자 로그인: 공동 비밀번호를 서버에서만 확인(`lib/auth.ts`), 쿠키 `cjg_admin_session`, `/admin/*`는 `proxy.ts`에서 보호, 5분에 5회 실패 시 잠시 차단, 저장 시 수정자 이름·소속을 `admin_logs`에 기록
 - **사진 주소**: 공개 화면에는 Supabase 임시 주소를 넣지 않는다. `lib/mediaUrl.ts`의 `mediaUrl()`로 `/media/<보관경로>`를 넣으면, `app/media/[...path]/route.ts`가 열 때마다 새 임시 주소로 연결한다. 공개 화면에 쓰이는 파일만 열리도록 `lib/publicMedia.ts`에서 검사한다. 새 종류의 공개 이미지를 추가하면 이 검사에도 반영할 것.
+- **검색·공유 정보**: 공식명칭, 설명, 키워드, 구글·네이버 소유확인 값은 `lib/seo.ts`에서 관리한다. 새 공개 페이지를 만들면 `pageMetadata()`로 제목·canonical을 넣고 `app/sitemap.ts`에도 추가할 것. `/admin`은 `app/admin/layout.tsx`의 noindex로 검색에서 뺀다(robots.txt로 막지 않음).
 - 공유 미리보기 이미지(`opengraph-image.tsx`)는 `downloadMedia()`로 보관함에서 직접 읽는다.
 
 ## 주의

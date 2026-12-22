@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TOAST_EVENT } from "@/lib/toast";
+import { usePathname } from "next/navigation";
+import { TOAST_EVENT, showToast } from "@/lib/toast";
 
 export default function ToastHost() {
+  const pathname = usePathname();
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -19,6 +21,15 @@ export default function ToastHost() {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
+
+  // 새로 등록하면 수정 화면으로 옮겨가면서 주소 끝에 ?saved=1이 붙습니다. 그때도 완료 안내를 띄우고 표시는 지웁니다.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("saved") !== "1") return;
+    url.searchParams.delete("saved");
+    window.history.replaceState(null, "", url.pathname + url.search);
+    showToast();
+  }, [pathname]);
 
   if (!message) return null;
   return (
