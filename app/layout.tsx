@@ -4,29 +4,35 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { resolveSiteBaseUrl } from "@/lib/siteUrl";
+import {
+  GOOGLE_SITE_VERIFICATION,
+  NAVER_SITE_VERIFICATION,
+  OFFICIAL_NAME,
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_TITLE,
+} from "@/lib/seo";
 
-// 카카오톡/문자 등으로 링크를 공유했을 때 미리보기에 쓸 대표 이미지(og:image)는
-// 같은 폴더의 opengraph-image.tsx 파일이 자동으로 만들어 붙여줍니다.
-// 여기서는 미리보기 이미지의 절대주소를 만들 때 기준이 되는 사이트 주소(metadataBase)와
-// 제목/설명을 정해줍니다. 사이트 주소는 관리자 설정에서 바꾸면 코드 수정 없이 바로 반영됩니다.
+// 모든 페이지에 공통으로 들어가는 검색·공유 정보입니다. 문구는 lib/seo.ts에서 관리합니다.
+// 대표 주소(canonical)는 페이지마다 달라야 하므로 여기가 아니라 각 페이지에서 넣습니다.
+// 공유 미리보기 이미지는 같은 폴더의 opengraph-image.tsx가 자동으로 만들어 붙여줍니다.
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = settings.association_name;
-  const description =
-    "담양 지역 마을학교의 활동과 사람, 프로그램을 연결하는 담양마을학교 연합회입니다.";
   return {
     metadataBase: new URL(resolveSiteBaseUrl(settings.site_base_url)),
-    title,
-    description,
+    title: { default: SITE_TITLE, template: `%s | ${OFFICIAL_NAME}` },
+    description: SITE_DESCRIPTION,
+    keywords: SITE_KEYWORDS,
     openGraph: {
-      title,
-      description,
+      type: "website",
+      locale: "ko_KR",
+      siteName: OFFICIAL_NAME,
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
     },
-    // 검색 등록(네이버 서치어드바이저) 사이트 소유확인용 태그입니다. 지우면 소유확인이 풀릴 수 있습니다.
     verification: {
-      other: {
-        "naver-site-verification": "8e7b7001b54032fa33ca74c2b552f0ef81f1d3e8",
-      },
+      google: GOOGLE_SITE_VERIFICATION,
+      other: { "naver-site-verification": NAVER_SITE_VERIFICATION },
     },
   };
 }

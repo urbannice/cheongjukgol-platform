@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { showToast } from "@/lib/toast";
 
 export default function TrashRow({
   id,
@@ -23,7 +24,7 @@ export default function TrashRow({
       <div className="flex gap-2 flex-shrink-0">
         <button
           disabled={pending}
-          onClick={() => startTransition(async () => { await restoreAction(id); router.refresh(); })}
+          onClick={() => startTransition(async () => { await restoreAction(id); showToast(); router.refresh(); })}
           className="text-xs btn-secondary py-1.5 px-3"
         >
           복구
@@ -32,7 +33,7 @@ export default function TrashRow({
           disabled={pending}
           onClick={() => {
             if (confirm("영구삭제하면 되돌릴 수 없습니다. 정말 삭제할까요?")) {
-              startTransition(async () => { await deleteAction(id); router.refresh(); });
+              startTransition(async () => { await deleteAction(id); showToast("삭제되었습니다."); router.refresh(); });
             }
           }}
           className="text-xs text-red-600"

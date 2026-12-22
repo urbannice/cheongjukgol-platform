@@ -1,9 +1,17 @@
 import Link from "next/link";
 import { getPublishedActivities } from "@/lib/publicData";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/siteSettings";
 import { ACTIVITY_CATEGORY_LABEL } from "@/lib/types";
 
 export const revalidate = 60;
+
+// 검색 결과와 공유 미리보기에 보이는 제목·설명입니다. (제목 뒤에 공식명칭이 자동으로 붙습니다)
+export const metadata = pageMetadata({
+  title: "연합활동",
+  description: "청죽골마을교육공동체가 함께 만드는 공동활동과 역량강화 네트워크 활동입니다.",
+  path: "/community",
+});
 
 export default async function CommunityPage() {
   const [settings, jointPrograms, networkActivities] = await Promise.all([

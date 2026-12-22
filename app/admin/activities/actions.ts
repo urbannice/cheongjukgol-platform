@@ -79,7 +79,7 @@ export async function createActivityAction(formData: FormData) {
   revalidatePath("/schools/[slug]", "page");
   revalidatePath("/community");
   revalidatePath("/");
-  redirect(`/admin/activities/${data.id}`);
+  redirect(`/admin/activities/${data.id}?saved=1`);
 }
 
 export async function updateActivityAction(activityId: string, formData: FormData) {

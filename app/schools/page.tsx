@@ -1,7 +1,15 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { getVisibleSchools } from "@/lib/publicData";
 
 export const revalidate = 60;
+
+// 검색 결과와 공유 미리보기에 보이는 제목·설명입니다. (제목 뒤에 공식명칭이 자동으로 붙습니다)
+export const metadata = pageMetadata({
+  title: "마을학교",
+  description: "청죽골마을교육공동체와 함께하는 담양 지역 마을학교들을 소개합니다.",
+  path: "/schools",
+});
 
 export default async function SchoolsPage() {
   const schools = await getVisibleSchools();

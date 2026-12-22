@@ -9,7 +9,7 @@ import {
   getSchoolMedia,
 } from "@/lib/publicData";
 import { buildMapSearchUrl } from "@/lib/maps";
-import { getSiteSettings } from "@/lib/siteSettings";
+import { pageMetadata } from "@/lib/seo";
 import { SCHOOL_CONTACT_LINK_LABEL } from "@/lib/types";
 import GalleryLightbox from "@/components/GalleryLightbox";
 import { SchoolActivityList, SchoolActivityListFromUrl } from "@/components/SchoolActivityList";
@@ -22,11 +22,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const [school, settings] = await Promise.all([getSchoolBySlug(slug), getSiteSettings()]);
-  if (!school) return {};
-  const title = `${school.name} | ${settings.association_name}`;
-  const description = school.short_description ?? settings.association_slogan;
-  return { title, description, openGraph: { title, description } };
+  const school = await getSchoolBySlug(slug);
+  // 없는 학교이거나 비공개 학교이면 검색에 나오지 않게 합니다.
+  if (!school) return { robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: school.name,
+    description: school.short_description || undefined,
+    path: `/schools/${school.slug}`,
+    hasOwnImage: true,
+  });
 }
 
 // 학교 페이지는 처음 방문할 때 한 번 만들어 저장해 두고, 60초마다 새 내용으로 갱신합니다.
